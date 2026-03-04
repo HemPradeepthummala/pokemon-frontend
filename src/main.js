@@ -1,33 +1,17 @@
 import { getPokemonData } from "./pokemonData.js";
 
-const createImage = ({ img: imgUrl, name }) => {
-  const imgElement = document.createElement("img");
-  imgElement.src = imgUrl;
-  imgElement.alt = `${name}'s image`;
-  imgElement.classList.add("image");
-  return imgElement;
-};
+const createFragment = ([tag, attrs, ...content]) => {
+  const element = document.createElement(tag);
+  Object.entries(attrs).forEach(([key, val]) => element.setAttribute(key, val));
 
-const createImageContainer = (pokemon) => {
-  const container = document.createElement("div");
-  container.classList.add("img-container");
-  const imgElement = createImage(pokemon);
-  container.appendChild(imgElement);
-  return container;
-};
+  if (!Array.isArray(content[0])) {
+    element.textContent = content;
+    return element;
+  }
 
-const createCardDivisions = (pokemon) => {
-  const imgContainer = createImageContainer(pokemon);
-  return [imgContainer];
-};
-
-const createPokemonCard = (pokemon) => {
-  const cardContainer = document.createElement("div");
-  cardContainer.classList.add("poke-card");
-  cardContainer.id = `poke-${pokemon.id}`;
-  const divisions = createCardDivisions(pokemon);
-  cardContainer.append(...divisions);
-  return cardContainer;
+  const children = content.map(createFragment);
+  element.append(...children);
+  return element;
 };
 
 const establishGallery = async (urls) => {
@@ -35,11 +19,6 @@ const establishGallery = async (urls) => {
     urls.map(async (url) => await getPokemonData(url)),
   );
   const gallery = document.querySelector(".gallery");
-  pokemonsData.forEach((pokemon) => {
-    const card = createPokemonCard(pokemon);
-    console.log(gallery);
-    gallery.append(card);
-  });
 };
 
 const fetchPokemons = async (limit = 2) =>
