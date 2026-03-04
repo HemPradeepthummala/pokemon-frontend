@@ -105,12 +105,12 @@ a {
   align-items: center;
 }
 
-.type > p {
+.type > span {
   padding: 3px 6px;
   border-radius: 3px;
   font-size: 15px;
   color: ghostwhite;
-  background-color:var(--bg-color);
+  background-color: var(--bg-color);
 }
 
 .meta h2 {
