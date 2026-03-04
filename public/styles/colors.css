@@ -1,0 +1,75 @@
+.grass {
+  --bg-color: mediumseagreen;
+}
+
+.poison {
+  --bg-color: mediumpurple;
+}
+
+.fire {
+  --bg-color: goldenrod;
+}
+
+.flying {
+  --bg-color: steelblue;
+}
+
+.water {
+  --bg-color: dodgerblue;
+}
+
+.bug {
+  --bg-color: brown;
+}
+
+.normal {
+  --bg-color: gray;
+}
+
+.ground {
+  --bg-color: peru;
+}
+
+.fairy {
+  --bg-color: hotpink;
+}
+
+.fighting {
+  --bg-color: crimson;
+}
+
+.electric {
+  --bg-color: hsl(51deg 73% 50%);
+}
+
+.psychic {
+  --bg-color: orange;
+}
+
+.rock {
+  --bg-color: dimgray;
+}
+
+.ice {
+  --bg-color: darkcyan;
+}
+
+.dragon {
+  --bg-color: mediumaquamarine;
+}
+
+.ghost {
+  --bg-color: black;
+}
+
+.dark {
+  --bg-color: slategray;
+}
+
+.steel {
+  --bg-color: steelblue;
+}
+
+.all {
+  --bg-color: dimgray;
+}
