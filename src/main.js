@@ -68,6 +68,7 @@ const generateCardLayout = (pokemon) => {
 const establishGallery = async (allPokemonData) => {
   const layoutedCards = allPokemonData.map(generateCardLayout);
   const gallery = document.querySelector(".gallery");
+  gallery.innerHTML = "";
   for (const cardLayout of layoutedCards) {
     gallery.appendChild(createFragment(cardLayout));
   }
@@ -108,8 +109,9 @@ const navigateTheData = (allPokemon) => (e) => {
   if (!new Set(types).has(type)) return;
   const segregatedPokemon =
     type === "all" ? allPokemon : segregatePokemon(allPokemon, type);
-  console.log(segregatedPokemon);
   establishGallery(segregatedPokemon);
+  document.querySelector(".landed").removeAttribute("class");
+  e.srcElement.classList.add("landed");
 };
 
 const registerEventListners = (allPokemon) => {
