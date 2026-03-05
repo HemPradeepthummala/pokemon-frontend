@@ -65,10 +65,7 @@ const generateCardLayout = (pokemon) => {
   return pokeCardLayout;
 };
 
-const establishGallery = async (urls) => {
-  const allPokemonData = await Promise.all(
-    urls.map(async (url) => await getPokemonData(url)),
-  );
+const establishGallery = async (allPokemonData) => {
   const layoutedCards = allPokemonData.map(generateCardLayout);
   const gallery = document.querySelector(".gallery");
   for (const cardLayout of layoutedCards) {
@@ -77,11 +74,56 @@ const establishGallery = async (urls) => {
 };
 
 const fetchPokemons = async (limit = 2) =>
-  await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${limit}&offset=0`).then(
-    (data) => data.json(),
-  );
+  await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${limit}&offset=0`)
+    .then((data) => data.json())
+    .then((data) => data.results);
 
-window.onload = async () => {
-  const pokemonsUrls = (await fetchPokemons()).results;
-  await establishGallery(pokemonsUrls);
+const segregatePokemon = (allPokemon, type) => {
+  return allPokemon.filter((pokemon) => pokemon.types.includes(type));
 };
+
+const navigateTheData = (allPokemon) => (e) => {
+  const types = [
+    "all",
+    "bug",
+    "dark",
+    "dragon",
+    "electric",
+    "fairy",
+    "fighting",
+    "fire",
+    "flying",
+    "ghost",
+    "grass",
+    "ground",
+    "ice",
+    "normal",
+    "poision",
+    "psychic",
+    "rock",
+    "water",
+  ];
+  e.preventDefault();
+  const type = e.target.textContent.toLowerCase();
+  if (!new Set(types).has(type)) return;
+  const segregatedPokemon =
+    type === "all" ? allPokemon : segregatePokemon(allPokemon, type);
+  console.log(segregatedPokemon);
+  establishGallery(segregatedPokemon);
+};
+
+const registerEventListners = (allPokemon) => {
+  const nav = document.querySelector(".navbar");
+  nav.addEventListener("click", navigateTheData(allPokemon));
+};
+
+const main = async () => {
+  const pokemonUrls = await fetchPokemons(10);
+  const allPokemonData = await Promise.all(
+    pokemonUrls.map(async (url) => await getPokemonData(url)),
+  );
+  establishGallery(allPokemonData);
+  registerEventListners(allPokemonData);
+};
+
+window.onload = main;
