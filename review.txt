@@ -1,0 +1,417 @@
+File: index.html
+<html lang="en">
+  <head>
+    <title>Pokemon-frontend</title>
+    <link rel="stylesheet" href="./public/styles/style.css" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main>
+      <section class="sidebar">
+        <nav class="navbar">
+          <ul>
+            <a href="/" class="all"><li class="landed">All</li></a>
+            <a href="/pages/bug.html" class="bug"><li>Bug</li></a>
+            <a href="/pages/dark.html" class="dark"><li>Dark</li></a>
+            <a href="/pages/dragon.html" class="dragon"><li>Dragon</li></a>
+            <a href="/pages/electric.html" class="electric"
+              ><li>Electric</li></a
+            >
+            <a href="/pages/fairy.html" class="fairy"><li>Fairy</li></a>
+            <a href="/pages/fighting.html" class="fighting"
+              ><li>Fighting</li></a
+            >
+            <a href="/pages/fire.html" class="fire"><li>Fire</li></a>
+            <a href="/pages/flying.html" class="flying"><li>Flying</li></a>
+            <a href="/pages/ghost.html" class="ghost"><li>Ghost</li></a>
+            <a href="/pages/grass.html" class="grass"><li>Grass</li></a>
+            <a href="/pages/ground.html" class="ground"><li>Ground</li></a>
+            <a href="/pages/ice.html" class="ice"><li>Ice</li></a>
+            <a href="/pages/normal.html" class="normal"><li>Normal</li></a>
+            <a href="/pages/poison.html" class="poison"><li>Poison</li></a>
+            <a href="/pages/psychic.html" class="psychic"><li>Psychic</li></a>
+            <a href="/pages/rock.html" class="rock"><li>Rock</li></a>
+            <a href="/pages/steel.html" class="steel"><li>Steel</li></a>
+            <a href="/pages/stellar.html" class="stellar"><li>Stellar</li></a>
+            <a href="/pages/water.html" class="water"><li>Water</li></a>
+          </ul>
+        </nav>
+      </section>
+      <section class="gallery"></section>
+    </main>
+  </body>
+</html>
+
+File: src/main.js
+import { getPokemonData } from "./pokemonData.js";
+
+const createFragment = ([tag, attrs, ...content]) => {
+  const element = document.createElement(tag);
+  Object.entries(attrs).forEach(([key, val]) => element.setAttribute(key, val));
+
+  if (!Array.isArray(content[0])) {
+    element.textContent = content;
+    return element;
+  }
+
+  const children = content.map(createFragment);
+  element.append(...children);
+  return element;
+};
+
+/* 
+  div poke-card
+  |- div .img-container
+  | |- img .image src:url
+  |- div .details
+  | |- div .meta
+  | | |- h2 .title ("nameVar")
+  | | |- div .type
+  | | | |- span (.poketype) // there can be many pokemon types
+  | |- div .attribute // there exists of 6 attributes
+  | | |- p .stat (attrHeading)
+  | | |- p .val (attrVal)
+*/
+
+const generateCardLayout = (pokemon) => {
+  const typeElements = pokemon.types.map((type) => [
+    "span",
+    { class: type.toLowerCase() },
+    type,
+  ]);
+  const attributeElements = Object.entries(pokemon.attributes).map(
+    ([key, val]) => [
+      "div",
+      { class: "attribute" },
+      ["p", { class: "stat" }, key],
+      ["p", { class: "value" }, val || 0],
+    ],
+  );
+  const pokeCardLayout = [
+    "div",
+    { class: "poke-card", id: pokemon.id },
+    [
+      "div",
+      { class: "img-container" },
+      ["img", { class: "image", src: pokemon.img || "" }, ""],
+    ],
+    [
+      "div",
+      { class: "details" },
+      [
+        "div",
+        { class: "meta" },
+        ["h2", { class: "title" }, pokemon.name],
+        ["div", { class: "type" }, ...typeElements],
+      ],
+      ...attributeElements,
+    ],
+  ];
+  return pokeCardLayout;
+};
+
+const establishGallery = async (allPokemonData) => {
+  const layoutedCards = allPokemonData.map(generateCardLayout);
+  const gallery = document.querySelector(".gallery");
+  gallery.innerHTML = "";
+  for (const cardLayout of layoutedCards) {
+    gallery.appendChild(createFragment(cardLayout));
+  }
+};
+
+const fetchPokemons = async (limit = 2) =>
+  await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${limit}&offset=0`)
+    .then((data) => data.json())
+    .then((data) => data.results);
+
+const segregatePokemon = (allPokemon, type) => {
+  return allPokemon.filter((pokemon) => pokemon.types.includes(type));
+};
+
+const navigateTheData = (allPokemon) => (e) => {
+  const types = [
+    "all",
+    "bug",
+    "dark",
+    "dragon",
+    "electric",
+    "fairy",
+    "fighting",
+    "fire",
+    "flying",
+    "ghost",
+    "grass",
+    "ground",
+    "ice",
+    "normal",
+    "poision",
+    "psychic",
+    "rock",
+    "water",
+  ];
+  e.preventDefault();
+  const type = e.target.textContent.toLowerCase();
+  if (!new Set(types).has(type)) return;
+  const segregatedPokemon =
+    type === "all" ? allPokemon : segregatePokemon(allPokemon, type);
+  establishGallery(segregatedPokemon);
+  document.querySelector(".landed").removeAttribute("class");
+  e.srcElement.classList.add("landed");
+};
+
+const registerEventListners = (allPokemon) => {
+  const nav = document.querySelector(".navbar");
+  nav.addEventListener("click", navigateTheData(allPokemon));
+};
+
+const main = async () => {
+  const pokemonUrls = await fetchPokemons(1350);
+  const allPokemonData = await Promise.all(
+    pokemonUrls.map(async (url) => await getPokemonData(url)),
+  );
+  establishGallery(allPokemonData);
+  registerEventListners(allPokemonData);
+};
+
+window.onload = main;
+
+File: src/pokemonData.js
+const extractTypes = (types) => types.map((type) => type.type.name);
+
+const extractStats = (stats, attributes) =>
+  stats.forEach((stat) => {
+    if (new Set(["hp", "attack", "defense", "speed"]).has(stat.stat.name)) {
+      attributes[stat.stat.name] = stat.base_stat;
+    }
+  });
+
+const extractAttributes = (data) => {
+  const attributes = {};
+  attributes.weight = data.weight;
+  attributes.baseXp = data.base_experience;
+  extractStats(data.stats, attributes);
+  return attributes;
+};
+
+export const getPokemonData = async ({ url }) => {
+  const pokemon = {};
+  const data = await (await fetch(url)).json();
+  pokemon.id = data.id;
+  pokemon.name = data.name;
+  pokemon.types = extractTypes(data.types);
+  pokemon.attributes = extractAttributes(data);
+  pokemon.img = data.sprites.other.dream_world.front_default;
+  return pokemon;
+};
+
+File: public/styles/colors.css
+.grass {
+  --bg-color: mediumseagreen;
+}
+
+.poison {
+  --bg-color: mediumpurple;
+}
+
+.fire {
+  --bg-color: goldenrod;
+}
+
+.flying {
+  --bg-color: steelblue;
+}
+
+.water {
+  --bg-color: dodgerblue;
+}
+
+.bug {
+  --bg-color: brown;
+}
+
+.normal {
+  --bg-color: gray;
+}
+
+.ground {
+  --bg-color: peru;
+}
+
+.fairy {
+  --bg-color: hotpink;
+}
+
+.fighting {
+  --bg-color: crimson;
+}
+
+.electric {
+  --bg-color: hsl(51deg 73% 50%);
+}
+
+.psychic {
+  --bg-color: orange;
+}
+
+.rock {
+  --bg-color: dimgray;
+}
+
+.ice {
+  --bg-color: darkcyan;
+}
+
+.dragon {
+  --bg-color: mediumaquamarine;
+}
+
+.ghost {
+  --bg-color: black;
+}
+
+.dark {
+  --bg-color: slategray;
+}
+
+.steel {
+  --bg-color: steelblue;
+}
+
+.all {
+  --bg-color: dimgray;
+}
+
+File: public/styles/style.css
+@import "./colors.css";
+
+* {
+  margin: 0px;
+  padding: 0px;
+  font-family: system-ui, "Segoe UI", "Open Sans", "Helvetica Neue", sans-serif;
+}
+
+main {
+  display: flex;
+  background-color: whitesmoke;
+  --sec-height: 100vh;
+  --overflow: scroll;
+}
+
+.sidebar {
+  background-color: #ddd;
+  width: 20vw;
+  box-sizing: border-box;
+  height: var(--sec-height);
+  overflow: var(--overflow);
+}
+
+.navbar {
+  padding: 30px 0px;
+  color: #444;
+  font-size: 24px;
+}
+
+li {
+  list-style-type: none;
+  padding: 4px 20px;
+  cursor: pointer;
+}
+
+li:hover {
+  background-color: var(--bg-color);
+  color: whitesmoke;
+}
+
+.landed {
+  background-color: var(--bg-color);
+  color: ghostwhite;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.gallery {
+  --space: 30px;
+  height: var(--sec-height);
+  overflow: var(--overflow);
+  box-sizing: border-box;
+  padding: var(--space);
+  width: 80vw;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+.poke-card {
+  width: 320px;
+  height: 455px;
+  padding: 6px;
+  box-sizing: border-box;
+  background-color: #dcdcdc8e;
+  --radius: 4px;
+  border-radius: var(--radius);
+  border: 1px solid #aaa;
+}
+
+.img-container {
+  width: 100%;
+  height: 240px;
+  background-color: lightgray;
+  border-radius: var(--radius);
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.image {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+
+.details {
+  box-sizing: border-box;
+  margin-top: 2px;
+  color: #212121d4;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+}
+
+.type {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.type > span {
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-size: 15px;
+  color: ghostwhite;
+  background-color: var(--bg-color);
+}
+
+.meta h2 {
+  font-weight: 600;
+}
+
+.attribute {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 6px 3px;
+  border-bottom: 2px dotted gray;
+}
+.attribute p {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.no-border {
+  border: none;
+}
